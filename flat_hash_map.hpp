@@ -19,6 +19,8 @@
 #define SKA_NOINLINE(...) __VA_ARGS__ __attribute__((noinline))
 #endif
 
+auto _0hash = std::hash<std::string>{};
+
 namespace ska
 {
 struct prime_number_hash_policy;
@@ -269,6 +271,7 @@ template<typename T, typename = void>
 struct HashPolicySelector
 {
     typedef fibonacci_hash_policy type;
+    // typedef power_of_two_hash_policy type;
 };
 template<typename T>
 struct HashPolicySelector<T, void_t<typename T::hash_policy>>
@@ -538,7 +541,23 @@ public:
 
     iterator find(const FindKey & key)
     {
-        size_t index = hash_policy.index_for_hash(hash_object(key), num_slots_minus_one);
+        size_t index = hash_policy.index_for_hash(hash_object(key), num_slots_minus_one); // index = key;
+        EntryPointer it = entries + ptrdiff_t(index);
+
+        // return { it };
+
+        for (int8_t distance = 0; it->distance_from_desired >= distance; ++distance, ++it)
+        {
+            if (compares_equal(key, it->value)) {
+                return { it };
+            }
+        }
+        return end();
+    }
+    
+    iterator pre_find(const FindKey & key, const size_t hash_code)
+    {
+        size_t index = hash_policy.index_for_hash(hash_code, num_slots_minus_one);
         EntryPointer it = entries + ptrdiff_t(index);
         for (int8_t distance = 0; it->distance_from_desired >= distance; ++distance, ++it)
         {
@@ -547,6 +566,7 @@ public:
         }
         return end();
     }
+    
     const_iterator find(const FindKey & key) const
     {
         return const_cast<sherwood_v3_table *>(this)->find(key);
@@ -891,6 +911,9 @@ private:
     template<typename U>
     size_t hash_object(const U & key)
     {
+        // std::string _key = key;
+        // return std::hash<U>{}(key);
+        // return _0hash(key);
         return static_cast<Hasher &>(*this)(key);
     }
     template<typename U>
