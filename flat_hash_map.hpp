@@ -272,12 +272,15 @@ struct HashPolicySelector
 {
     typedef fibonacci_hash_policy type;
     // typedef power_of_two_hash_policy type;
+    // typedef typename T::hash_policy type;
 };
+
 template<typename T>
 struct HashPolicySelector<T, void_t<typename T::hash_policy>>
 {
     typedef typename T::hash_policy type;
 };
+
 
 template<typename T, typename FindKey, typename ArgumentHash, typename Hasher, typename ArgumentEqual, typename Equal, typename ArgumentAlloc, typename EntryAlloc>
 class sherwood_v3_table : private EntryAlloc, private Hasher, private Equal
@@ -559,10 +562,15 @@ public:
     {
         size_t index = hash_policy.index_for_hash(hash_code, num_slots_minus_one);
         EntryPointer it = entries + ptrdiff_t(index);
+
+        // printf("index: %ld\n", ptrdiff_t(index));
+
+        // return { it };
         for (int8_t distance = 0; it->distance_from_desired >= distance; ++distance, ++it)
         {
-            if (compares_equal(key, it->value))
+            if (compares_equal(key, it->value)) {
                 return { it };
+            }
         }
         return end();
     }
@@ -1264,10 +1272,12 @@ private:
     mod_function current_mod_function = &mod0;
 };
 
+
 struct power_of_two_hash_policy
 {
     size_t index_for_hash(size_t hash, size_t num_slots_minus_one) const
     {
+        // printf("power_of_two_hash\n");
         return hash & num_slots_minus_one;
     }
     size_t keep_in_range(size_t index, size_t num_slots_minus_one) const
@@ -1513,7 +1523,8 @@ public:
 template<typename T>
 struct power_of_two_std_hash : std::hash<T>
 {
-    typedef ska::power_of_two_hash_policy hash_policy;
+    typedef power_of_two_hash_policy hash_policy;
+    // typedef fibonacci_hash_policy hash_policy;
 };
 
 } // end namespace ska
