@@ -561,8 +561,33 @@ public:
     iterator pre_find(const FindKey & key, const size_t hash_code)
     {
         size_t index = hash_policy.index_for_hash(hash_code, num_slots_minus_one);
+        // size_t index = 1;
+
         EntryPointer it = entries + ptrdiff_t(index);
 
+        // printf("num_slots_minus_one %ld\n", num_slots_minus_one);
+        // printf("index: %ld\n", index);
+        // printf("index: %ld\n", ptrdiff_t(index));
+
+        // return { it };
+        for (int8_t distance = 0; it->distance_from_desired >= distance; ++distance, ++it)
+        {
+            if (compares_equal(key, it->value)) {
+                return { it };
+            }
+        }
+        return end();
+    }
+
+    iterator _pre_find(const FindKey & key, const size_t index)
+    {
+        // size_t index = hash_policy.index_for_hash(hash_code, num_slots_minus_one);
+        // size_t index = 1;
+
+        EntryPointer it = entries + index; // ptrdiff_t(index);
+
+        // printf("num_slots_minus_one %ld\n", num_slots_minus_one);
+        // printf("index: %ld\n", index);
         // printf("index: %ld\n", ptrdiff_t(index));
 
         // return { it };
@@ -812,6 +837,11 @@ public:
     bool empty() const
     {
         return num_elements == 0;
+    }
+
+    typedef typename HashPolicySelector<ArgumentHash>::type hash_policy_selector;
+    size_t get_num_slots_minus_one() {
+        return num_slots_minus_one;
     }
 
 private:
