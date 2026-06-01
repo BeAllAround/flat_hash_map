@@ -432,6 +432,21 @@ public:
         static_cast<Equal &>(*this) = std::move(other);
         return *this;
     }
+
+    template<typename U>
+    size_t hash_object(const U & key)
+    {
+        // std::string _key = key;
+        // return std::hash<U>{}(key);
+        // return _0hash(key);
+        return static_cast<Hasher &>(*this)(key);
+    }
+    template<typename U>
+    size_t hash_object(const U & key) const
+    {
+        return static_cast<const Hasher &>(*this)(key);
+    }
+
     ~sherwood_v3_table()
     {
         clear();
@@ -946,19 +961,6 @@ private:
         max_lookups = detailv3::min_lookups - 1;
     }
 
-    template<typename U>
-    size_t hash_object(const U & key)
-    {
-        // std::string _key = key;
-        // return std::hash<U>{}(key);
-        // return _0hash(key);
-        return static_cast<Hasher &>(*this)(key);
-    }
-    template<typename U>
-    size_t hash_object(const U & key) const
-    {
-        return static_cast<const Hasher &>(*this)(key);
-    }
     template<typename L, typename R>
     bool compares_equal(const L & lhs, const R & rhs)
     {
