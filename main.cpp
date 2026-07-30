@@ -89,7 +89,7 @@ double benchmark01() {
   start_time;
   for(size_t i = 0; i < _SIZE; i++) {
     new(v2+i) S(std::move(v1[i]));
-    // (v1+i)->~S();
+    (v1+i)->~S(); // WITH OR WITHOUT
   }
 
 
