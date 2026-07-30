@@ -713,12 +713,14 @@ public:
         int8_t old_max_lookups = max_lookups;
         max_lookups = new_max_lookups;
         num_elements = 0;
+        // NOTE: Iteration over new_buckets might look very confusing at first but there is the "std::swap(entries, new_buckets);" above!
         for (EntryPointer it = new_buckets, end = it + static_cast<ptrdiff_t>(num_buckets + old_max_lookups); it != end; ++it)
         {
             if (it->has_value())
             {
                 emplace(std::move(it->value));
                 it->destroy_value();
+                // NOTE: These two lines produce: the "S(S&&) + ~S()" move on each reallocation cycle
             }
         }
         deallocate_data(new_buckets, num_buckets, old_max_lookups);
