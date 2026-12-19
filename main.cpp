@@ -3,7 +3,7 @@
 
 #include <vector>
 
-// #include "flat_hash_map.hpp"
+#include "flat_hash_map.hpp"
 
 class S {
   public:
@@ -143,6 +143,7 @@ int main() {
   }
   */
 
+  /*
   size_t N = 100;
 
   double _d = 0;
@@ -152,6 +153,55 @@ int main() {
   }
 
   std::cout << "TIME ELAPSED: " << _d << std::endl;
+  */
+
+  {
+
+struct MemoryBlock {
+
+    const char* name { nullptr };
+    bool marked { false };
+
+    MemoryBlock() = default;
+    MemoryBlock(const char* name, bool marked) : name {name}, marked {marked} {}
+};
+
+
+
+    ska::flat_hash_map<size_t, MemoryBlock> m;
+
+
+    m[0] = MemoryBlock("mem_block_1", true);
+    m[1] = MemoryBlock("mem_block_2", true);
+    m[2] = MemoryBlock("mem_block_3", true);
+    m[3] = MemoryBlock("mem_block_4", true);
+
+    std::vector<size_t> keys;
+    keys.reserve(m.size());
+    for (const auto& kv : m) {
+        keys.push_back(kv.first);
+    }
+
+    std::sort(keys.begin(), keys.end());
+
+    for (const auto& key : keys) {
+        std::cout << key << ": " << m[key].name << '\n';
+
+        // m[1] = MemoryBlock("mem_block_22", false); // MUTATION HERE DEFINITELY OK
+    }
+
+    // Arbirtary Order: Unpredictable
+    for(auto start = m.begin(); start != m.end(); start++) {
+
+        std::cout << start->first << std::endl;
+        std::cout << "name: " << start->second.name << std::endl;
+        std::cout << "marked: " << start->second.marked << std::endl;
+
+
+        m[1] = MemoryBlock("mem_block_22", false); // Mutation here is ok and it works actually
+    }
+}
+
 
 
 
