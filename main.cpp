@@ -175,7 +175,9 @@ struct MemoryBlock {
     m[1] = MemoryBlock("mem_block_2", true);
     m[2] = MemoryBlock("mem_block_3", true);
     m[3] = MemoryBlock("mem_block_4", true);
-
+    
+    // Since all highly efficient hash_table implementation insert their keys based on arbitrary, hash-dependent order.
+    // We have to do the following:
     std::vector<size_t> keys;
     keys.reserve(m.size());
     for (const auto& kv : m) {
@@ -191,6 +193,7 @@ struct MemoryBlock {
     }
 
     // Arbirtary Order: Unpredictable
+    // To demonstrate this, check out the output of the following
     for(auto start = m.begin(); start != m.end(); start++) {
 
         std::cout << start->first << std::endl;
@@ -198,7 +201,7 @@ struct MemoryBlock {
         std::cout << "marked: " << start->second.marked << std::endl;
 
 
-        m[1] = MemoryBlock("mem_block_22", false); // Mutation here is ok and it works actually
+        // m[1] = MemoryBlock("mem_block_22", false); // Mutation here is ok and it works actually
     }
 }
 
