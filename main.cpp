@@ -3,6 +3,8 @@
 
 #include <vector>
 
+#include <cassert>
+
 #include "flat_hash_map.hpp"
 
 class S {
@@ -240,11 +242,32 @@ struct MemoryBlock {
         // Erasing an entry during a loop
         // NOTE THAT ERASING AN ENTRY DOESN'T SHRINK THE BUFFER IN ANY SHAPE OR FORM, WHICH IS EXCELLENT FOR PERFORMANCE
         // This leaves the room in the Buffer capacity for newly inserted entries.
-
         m.erase(3);
 
     }
-}
+
+    std::cout << "START: Hash Table Erases its own entries during iteration" << std::endl;
+    for(auto start = m.begin(); start != m.end(); start++) {
+
+        std::cout << start->first << std::endl;
+        std::cout << "name: " << start->second.name << std::endl;
+        std::cout << "marked: " << start->second.marked << std::endl;
+
+
+        // Erasing an entry during a loop
+        // NOTE THAT ERASING AN ENTRY DOESN'T SHRINK THE BUFFER IN ANY SHAPE OR FORM, WHICH IS EXCELLENT FOR PERFORMANCE
+        // This leaves the room in the Buffer capacity for newly inserted entries.
+
+        m.erase(start->first);
+
+    }
+    
+    assert(m.size() == 0);
+
+    std::cout << "END: Hash Table Erases its own entries during iteration" << std::endl;
+  
+  
+  }
 
 
 
