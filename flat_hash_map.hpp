@@ -48,6 +48,9 @@ struct functor_storage : Functor
         return static_cast<const Functor &>(*this)(std::forward<Args>(args)...);
     }
 };
+
+/*
+// We are not using this, it is a FUNC CALL and will cause a performance hit that is undesirable, as far as I go.
 template<typename Result, typename... Args>
 struct functor_storage<Result, Result (*)(Args...)>
 {
@@ -70,6 +73,8 @@ struct functor_storage<Result, Result (*)(Args...)>
         return function;
     }
 };
+*/
+
 template<typename key_type, typename value_type, typename hasher>
 struct KeyOrValueHasher : functor_storage<size_t, hasher>
 {
@@ -267,6 +272,7 @@ inline size_t next_power_of_two(size_t i)
 
 template<typename...> using void_t = void;
 
+// If ArgumentHash::hash_policy not found.
 template<typename T, typename = void>
 struct HashPolicySelector
 {

@@ -209,6 +209,7 @@ struct MemoryBlock {
 }
   */
 
+  /*
   {
 
 struct MemoryBlock {
@@ -268,7 +269,70 @@ struct MemoryBlock {
   
   
   }
+  */
 
+  {
+    // ArgumentHash
+    struct SkaPointerHash {
+
+    // Replaces Fibonacci multiply with fast bitmask
+    using hash_policy = ska::power_of_two_hash_policy; 
+
+    std::size_t operator()(const void* p) const noexcept {
+
+        // std::cout << "SplitMix64" << std::endl;
+
+        // SplitMix64 : Mixing the bits
+        auto x = reinterpret_cast<std::uintptr_t>(p);
+        x ^= x >> 33;
+        x *= 0xff51afd7ed558ccdULL;
+        x ^= x >> 33;
+        return static_cast<std::size_t>(x);
+    }
+
+  };
+
+  // using block_map = ska::flat_hash_map<const void*, bool, SkaPointerHash>;
+  using block_map = ska::flat_hash_set<const void*, SkaPointerHash>;
+  
+  block_map m;
+
+  // VS flat_hash_map - uses less memory
+  m.reserve(10000);
+  
+
+  for(size_t i = 1; i < 11; i++) {
+    m.insert((const void*)i);
+  }
+
+    // Arbitrary, hash-dependent order due to open addressing.
+    // Iteration
+    for(auto start = m.begin(); start != m.end(); start++) {
+
+      std::cout << start.current->value << std::endl;
+
+    }
+
+    std::cout << "START: Hash Table Erases its own entries during iteration" << std::endl;
+    for(auto start = m.begin(); start != m.end(); start++) {
+
+
+        std::cout << start.current->value << std::endl;
+
+        // Erasing an entry during a loop
+        // NOTE THAT ERASING AN ENTRY DOESN'T SHRINK THE BUFFER IN ANY SHAPE OR FORM, WHICH IS EXCELLENT FOR PERFORMANCE
+        // This leaves the room in the Buffer capacity for newly inserted entries.
+        m.erase(start.current->value);
+
+    }
+    
+    assert(m.size() == 0);
+
+    std::cout << "END: Hash Table Erases its own entries during iteration" << std::endl;
+
+
+  }
+  
 
 
   return 0;
