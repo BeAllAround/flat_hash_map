@@ -283,7 +283,7 @@ struct MemoryBlock {
         // std::cout << "SplitMix64" << std::endl;
 
         // SplitMix64 : Mixing the bits
-        auto x = reinterpret_cast<std::uintptr_t>(p);
+        std::uintptr_t x = reinterpret_cast<std::uintptr_t>(p);
         x ^= x >> 33;
         x *= 0xff51afd7ed558ccdULL;
         x ^= x >> 33;
