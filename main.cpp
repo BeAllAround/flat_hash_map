@@ -155,6 +155,7 @@ int main() {
   std::cout << "TIME ELAPSED: " << _d << std::endl;
   */
 
+  /*
   {
 
 struct MemoryBlock {
@@ -204,7 +205,46 @@ struct MemoryBlock {
         // m[1] = MemoryBlock("mem_block_22", false); // Mutation here is ok and it works actually
     }
 }
+  */
 
+  {
+
+struct MemoryBlock {
+
+    const char* name { nullptr };
+    bool marked { false };
+
+    MemoryBlock() = default;
+    MemoryBlock(const char* name, bool marked) : name {name}, marked {marked} {}
+};
+
+
+
+    ska::flat_hash_map<size_t, MemoryBlock> m;
+
+
+    m[1] = MemoryBlock("mem_block_1", true);
+    m[2] = MemoryBlock("mem_block_2", true);
+    m[3] = MemoryBlock("mem_block_3", true);
+    m[4] = MemoryBlock("mem_block_4", true);
+    
+    // Arbirtary Order: Unpredictable
+    // To demonstrate this, check out the output of the following
+    for(auto start = m.begin(); start != m.end(); start++) {
+
+        std::cout << start->first << std::endl;
+        std::cout << "name: " << start->second.name << std::endl;
+        std::cout << "marked: " << start->second.marked << std::endl;
+
+
+        // Erasing an entry during a loop
+        // NOTE THAT ERASING AN ENTRY DOESN'T SHRINK THE BUFFER IN ANY SHAPE OR FORM, WHICH IS EXCELLENT FOR PERFORMANCE
+        // This leaves the room in the Buffer capacity for newly inserted entries.
+
+        m.erase(3);
+
+    }
+}
 
 
 
