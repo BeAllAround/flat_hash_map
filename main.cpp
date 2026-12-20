@@ -273,7 +273,7 @@ struct MemoryBlock {
 
   {
     // ArgumentHash
-    struct SkaPointerHash {
+    struct FastPointerHash {
 
     // Replaces Fibonacci multiply with fast bitmask
     using hash_policy = ska::power_of_two_hash_policy; 
@@ -292,8 +292,8 @@ struct MemoryBlock {
 
   };
 
-  // using block_map = ska::flat_hash_map<const void*, bool, SkaPointerHash>;
-  using block_map = ska::flat_hash_set<const void*, SkaPointerHash>;
+  // using block_map = ska::flat_hash_map<const void*, bool, FastPointerHash>;
+  using block_map = ska::flat_hash_set<const void*, FastPointerHash>;
   
   block_map m;
 
